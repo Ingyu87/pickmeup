@@ -141,6 +141,21 @@ export default function ResultPage() {
       const canvas = await html2canvas(captureRef.current, {
         backgroundColor: '#F3EDFF',
         scale: 2,
+        onclone: (_document, result) => {
+          // html2canvas 1.x는 Tailwind의 oklab 색상을 읽지 못해 저장용 복제본에만 RGB를 쓴다.
+          result.querySelectorAll<HTMLElement>('[class]').forEach((el) => {
+            const classes = el.classList;
+            if (classes.contains('pop-win') || classes.contains('flip-in')) el.style.animation = 'none';
+            if (el.tagName === 'H1') el.style.marginBottom = '0.65em';
+            if (classes.contains('flip-in')) el.style.paddingBlock = '0.75rem 3.25rem';
+            if (classes.contains('border-ink-purple/10')) el.style.borderColor = '#32126a1a';
+            if (classes.contains('border-pick-purple-600/20')) el.style.borderColor = '#7551f233';
+            if (classes.contains('bg-white/75')) el.style.backgroundColor = '#ffffffbf';
+            if (classes.contains('bg-gradient-to-b')) {
+              el.style.setProperty('--tw-gradient-position', 'to bottom');
+            }
+          });
+        },
       });
       const a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
